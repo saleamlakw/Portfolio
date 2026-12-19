@@ -15,20 +15,47 @@ const links = [
   { label: 'LeetCode', href: personal.leetcode, icon: 'leetcode' },
 ];
 
+// Web3Forms access key. It only lets people send messages *to* the inbox it was
+// created for, so it is safe to ship in the browser bundle.
+const WEB3FORMS_KEY = 'c5bdbdfa-7187-47b5-a37b-b3b7f864b181';
+
 const Contact = () => {
-  const [form, setForm] = useState({ name: '', email: '', message: '' });
+  const [form, setForm] = useState({ name: '', email: '', message: '', botcheck: false });
+  const [status, setStatus] = useState('idle'); // idle | sending | sent | error
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setForm({ ...form, [name]: value });
   };
 
-  // No backend needed: opens the visitor's email client with the message filled in.
-  const handleSubmit = (e) => {
+  // Sends the message straight to my inbox through Web3Forms; replying to the
+  // email goes to the visitor's address.
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    const subject = encodeURIComponent(`Portfolio message from ${form.name}`);
-    const body = encodeURIComponent(`${form.message}\n\n— ${form.name} (${form.email})`);
-    window.location.href = `mailto:${personal.email}?subject=${subject}&body=${body}`;
+    if (status === 'sending') return;
+    setStatus('sending');
+    try {
+      const res = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          access_key: WEB3FORMS_KEY,
+          subject: `Portfolio message from ${form.name}`,
+          from_name: 'saleamlak.com',
+          name: form.name,
+          email: form.email,
+          replyto: form.email,
+          message: form.message,
+          botcheck: form.botcheck,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) throw new Error(data.message || 'Send failed');
+      setStatus('sent');
+      setForm({ name: '', email: '', message: '', botcheck: false });
+    } catch {
+      setStatus('error');
+    }
   };
 
   return (
@@ -77,13 +104,43 @@ const Contact = () => {
             />
           </label>
 
-          <button
-            type="submit"
-            className="flex justify-center gap-3 sm:text-[20px] text-[16px] text-timberWolf
-            font-bold font-beckman items-center py-4 sm:w-[150px] w-[130px] rounded-[10px]
-            bg-night hover:bg-battleGray hover:text-eerieBlack transition duration-200">
-            Send <Icon name="send" className="w-6 h-6" />
-          </button>
+          {/* honeypot: hidden from people, bots fill it in and get rejected */}
+          <input
+            type="checkbox"
+            name="botcheck"
+            checked={form.botcheck}
+            onChange={(e) => setForm({ ...form, botcheck: e.target.checked })}
+            className="hidden"
+            tabIndex={-1}
+            autoComplete="off"
+          />
+
+          <div className="flex flex-wrap items-center gap-5">
+            <button
+              type="submit"
+              disabled={status === 'sending'}
+              className="flex justify-center gap-3 sm:text-[20px] text-[16px] text-timberWolf
+              font-bold font-beckman items-center py-4 px-6 min-w-[130px] sm:min-w-[150px] rounded-[10px]
+              bg-night hover:bg-battleGray hover:text-eerieBlack transition duration-200
+              disabled:opacity-60 disabled:cursor-wait">
+              {status === 'sending' ? 'Sending…' : 'Send'}
+              {status !== 'sending' && <Icon name="send" className="w-6 h-6" />}
+            </button>
+            <p aria-live="polite" className="text-[15px]">
+              {status === 'sent' && (
+                <span className="text-timberWolf">Message sent! I&apos;ll get back to you soon.</span>
+              )}
+              {status === 'error' && (
+                <span className="text-taupe">
+                  Something went wrong. Please email me at{' '}
+                  <a href={`mailto:${personal.email}`} className="underline text-timberWolf">
+                    {personal.email}
+                  </a>
+                  .
+                </span>
+              )}
+            </p>
+          </div>
         </form>
       </motion.div>
 
