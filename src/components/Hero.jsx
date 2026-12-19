@@ -77,13 +77,13 @@ const ArchHero = () => (
   <section className="relative w-full bg-flashWhite overflow-hidden">
     <div
       className={`relative ${styles.paddingX} max-w-7xl mx-auto min-h-[100svh] pt-[110px] pb-[100px]
-      grid lg:grid-cols-[1.15fr_0.85fr] items-center gap-14`}>
-      <div>
+      grid grid-cols-1 lg:grid-cols-[1.15fr_0.85fr] items-center gap-14`}>
+      <div className="min-w-0">
 
-        <motion.h1 {...fadeUp(0.12)} className="font-mova uppercase text-eerieBlack leading-[0.9] text-[17vw] sm:text-[13vw] lg:text-[8.4vw] xl:text-[124px]">
+        <motion.h1 {...fadeUp(0.12)} className="font-mova uppercase text-eerieBlack leading-[0.9] text-[14vw] sm:text-[12vw] lg:text-[8.4vw] xl:text-[124px]">
           {personal.name}
         </motion.h1>
-        <motion.p {...fadeUp(0.18)} className="outline-text font-mova uppercase leading-[0.95] text-[9vw] sm:text-[7vw] lg:text-[4.6vw] xl:text-[68px]">
+        <motion.p {...fadeUp(0.18)} className="outline-text font-mova uppercase leading-[0.95] text-[8vw] sm:text-[7vw] lg:text-[4.6vw] xl:text-[68px]">
           Wendmnew
         </motion.p>
 
@@ -97,9 +97,9 @@ const ArchHero = () => (
 
         <motion.ul {...fadeUp(0.4)} className="mt-10 grid grid-cols-2 sm:grid-cols-3 gap-x-6 sm:gap-x-10 gap-y-7 max-w-[640px]">
           {heroStats.map((s) => (
-            <li key={s.label} className="border-l-2 border-eerieBlack pl-4">
+            <li key={s.label} className="min-w-0 border-l-2 border-eerieBlack pl-4">
               <p className="font-mova text-eerieBlack text-[22px] sm:text-[30px] leading-none whitespace-nowrap">{s.value}</p>
-              <p className="font-poppins text-dim text-[10px] sm:text-[11px] uppercase tracking-[1.2px] leading-[15px] mt-2 ">{s.label}</p>
+              <p className="font-poppins text-dim text-[10px] sm:text-[11px] uppercase tracking-[1.2px] leading-[15px] mt-2 break-words">{s.label}</p>
             </li>
           ))}
         </motion.ul>
